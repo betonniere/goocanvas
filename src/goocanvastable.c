@@ -2177,8 +2177,14 @@ goo_canvas_table_allocate_area (GooCanvasItem         *item,
      update the size requests, otherwise child items' bounds will include the
      translation which we result in incorrect bounds after allocation. */
   cairo_save (cr);
-  cairo_translate (cr, -(allocated_area->x1 - requested_area->x1),
-		   -(allocated_area->y1 - requested_area->y1));
+  {
+    cairo_matrix_t matrix;
+
+    cairo_get_matrix (cr, &matrix);
+    matrix.x0 -= x_offset;
+    matrix.y0 -= y_offset;
+    cairo_set_matrix (cr, &matrix);
+  }
   if (simple_data->transform)
     cairo_transform (cr, simple_data->transform);
   cairo_translate (cr, layout_data->x, layout_data->y);
