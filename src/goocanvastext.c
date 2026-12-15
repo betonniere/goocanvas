@@ -471,6 +471,11 @@ goo_canvas_text_create_layout (GooCanvasItemSimpleData *simple_data,
   pango_cairo_context_set_font_options (context, font_options);
   cairo_font_options_destroy (font_options);
 
+#if PANGO_VERSION_CHECK (1, 44, 0)
+  /* Rounded glyph positions give uneven letter spacing on small fonts. */
+  pango_context_set_round_glyph_positions (context, FALSE);
+#endif
+
   if (text_data->alignment != PANGO_ALIGN_LEFT)
     pango_layout_set_alignment (layout, text_data->alignment);
 
